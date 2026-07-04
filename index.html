@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TECH.PRO — קורס מנעולים חכמים</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  html, body { margin: 0; background: var(--bg-page); }
+  a { text-decoration: none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="_ds_bundle.js"></script>
+
+<script type="text/babel">
+/* ── Shared helpers ── */
+function Icon({ name, size = 24, color = 'currentColor', style = {} }) {
+  const url = `https://unpkg.com/lucide-static@0.460.0/icons/${name}.svg`;
+  return (
+    <span aria-hidden="true" style={{
+      width: size, height: size, display: 'inline-block', flex: 'none',
+      background: color,
+      WebkitMask: `url(${url}) center / contain no-repeat`,
+      mask: `url(${url}) center / contain no-repeat`,
+      ...style,
+    }} />
+  );
+}
+
+function Eyebrow({ children, style = {} }) {
+  return (
+    <div style={{
+      fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 500,
+      letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--accent)',
+      display: 'inline-flex', alignItems: 'center', gap: 8, ...style,
+    }}>
+      <span style={{ width: 22, height: 1, background: 'var(--accent)', opacity: 0.7 }} />
+      {children}
+    </div>
+  );
+}
+
+function Arc({ width = 900, style = {} }) {
+  return (
+    <div style={{
+      position: 'absolute', top: 0, left: '50%', transform: 'translate(-50%, -55%)',
+      width, height: width * 0.32, borderRadius: '50%',
+      background: 'var(--grad-arc)',
+      WebkitMask: 'radial-gradient(closest-side, transparent 97%, #000 98%)',
+      mask: 'radial-gradient(closest-side, transparent 97%, #000 98%)',
+      opacity: 0.85, pointerEvents: 'none', ...style,
+    }} />
+  );
+}
+
+function Section({ children, id, style = {}, inner = {}, bleed = false }) {
+  return (
+    <section id={id} style={{ position: 'relative', padding: '96px 24px', ...style }}>
+      <div style={{ maxWidth: bleed ? 'none' : 1200, margin: '0 auto', position: 'relative', ...inner }}>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+function SectionHead({ eyebrow, title, sub, center = true }) {
+  return (
+    <div style={{
+      textAlign: center ? 'center' : 'start',
+      maxWidth: center ? 720 : 'none',
+      margin: center ? '0 auto 56px' : '0 0 40px',
+      display: 'flex', flexDirection: 'column', gap: 16,
+      alignItems: center ? 'center' : 'flex-start',
+    }}>
+      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+      <h2 style={{
+        margin: 0, fontFamily: 'var(--font-display)', fontWeight: 900,
+        fontSize: 'clamp(30px, 4vw, 44px)', lineHeight: 1.1,
+        letterSpacing: '-0.02em', color: 'var(--text-strong)',
+      }}>{title}</h2>
+      {sub && <p style={{ margin: 0, fontSize: 18, lineHeight: 1.7, color: 'var(--text-muted)' }}>{sub}</p>}
+    </div>
+  );
+}
+
+/* ── Components from design system ── */
+const { Button, Badge, Stat, FeatureCard, Card, Input, Accordion } = window.TECHPRODesignSystem_4d4225;
+
+/* ── Nav ── */
+function Nav({ onEnroll }) {
+  const [open, setOpen] = React.useState(false);
+  const links = [
+    { label: 'התוכנית', href: '#curriculum' },
+    { label: 'למה אנחנו', href: '#value' },
+    { label: 'מחיר', href: '#pricing' },
+    { label: 'שאלות', href: '#faq' },
+  ];
+  return (
+    <header style={{
+      position: 'sticky', top: 0, zIndex: 50,
+      background: 'rgba(12,15,20,0.72)',
+      backdropFilter: 'var(--blur-glass)', WebkitBackdropFilter: 'var(--blur-glass)',
+      borderBottom: '1px solid var(--border-subtle)',
+    }}>
+      <div style={{
+        maxWidth: 1200, margin: '0 auto', height: 72, padding: '0 24px',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24,
+      }}>
+        <img src="assets/logo/techpro-logo-light.png" alt="TECH.PRO" style={{ height: 26 }} />
+        <nav className="tp-nav-links" style={{ alignItems: 'center', gap: 30 }}>
+          {links.map((l) => (
+            <a key={l.href} href={l.href} style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-body)' }}>{l.label}</a>
+          ))}
+        </nav>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Button size="sm" onClick={onEnroll}>הצטרפו לקורס</Button>
+          <button
+            type="button"
+            className="tp-nav-toggle"
+            aria-label="פתח תפריט"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+            style={{
+              alignItems: 'center', justifyContent: 'center', width: 40, height: 40,
+              borderRadius: 'var(--radius-sm)', background: 'transparent',
+              border: '1px solid var(--border-strong)', cursor: 'pointer', flex: 'none',
+            }}
+          >
+            <Icon name={open ? 'x' : 'menu'} size={20} color="var(--text-strong)" />
+          </button>
+        </div>
+      </div>
+      <nav className={`tp-nav-mobile-panel${open ? ' is-open' : ''}`} style={{
+        flexDirection: 'column', gap: 4, padding: '8px 24px 20px',
+        borderTop: '1px solid var(--border-subtle)',
+      }}>
+        {links.map((l) => (
+          <a key={l.href} href={l.href} onClick={() => setOpen(false)} style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-body)', padding: '12px 0' }}>{l.label}</a>
+        ))}
+      </nav>
+    </header>
+  );
+}
+
+/* ── Hero ── */
+function Hero({ onEnroll }) {
+  return (
+    <section style={{ position: 'relative', overflow: 'hidden', borderBottom: '1px solid var(--border-subtle)' }}>
+      <div style={{ position: 'absolute', inset: 0, background: 'var(--grad-glow)', pointerEvents: 'none' }} />
+      <div className="tp-grid-texture" style={{
+        position: 'absolute', inset: 0, opacity: 0.5, pointerEvents: 'none',
+        WebkitMaskImage: 'linear-gradient(to bottom, #000, transparent 80%)',
+        maskImage: 'linear-gradient(to bottom, #000, transparent 80%)',
+      }} />
+      <div className="tp-hero-grid" style={{
+        position: 'relative', maxWidth: 1200, margin: '0 auto',
+        padding: '88px 24px 96px',
+        display: 'grid', gridTemplateColumns: '1.05fr 0.95fr', gap: 56, alignItems: 'center',
+      }}>
+        {/* Copy */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
+          <Eyebrow>// TECH.PRO ACADEMY</Eyebrow>
+          <h1 style={{
+            margin: 0, fontFamily: 'var(--font-display)', fontWeight: 900,
+            fontSize: 'clamp(36px, 5vw, 64px)', lineHeight: 1.02, letterSpacing: '-0.025em',
+            color: 'var(--text-strong)',
+          }}>
+            מעל 85% מהדירות<br />
+            <span style={{ background: 'var(--grad-cyan)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              עדיין מחכות לך
+            </span>
+            <span style={{ color: 'var(--accent)' }}>.</span>
+          </h1>
+          <p style={{ margin: 0, fontSize: 19, lineHeight: 1.7, color: 'var(--text-muted)', maxWidth: 520 }}>
+            בישראל יש ביקוש עצום למנעולים חכמים — אבל מתקינים מוסמכים שיודעים מה הם עושים? כמעט אין. הקורס הזה הופך אותך לאיש המקצוע שכולם מחפשים: תעודת הסמכה רשמית, מחירי יבואן, וגישה ללקוחות שממתינים לך.
+          </p>
+          <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 4 }}>
+            <Button size="lg" onClick={onEnroll} iconStart={<Icon name="arrow-left" size={20} />}>הירשמו עכשיו</Button>
+            <Button size="lg" variant="secondary" iconStart={<Icon name="play" size={18} />}>צפו בטריילר</Button>
+          </div>
+          <div className="tp-hero-stats" style={{
+            display: 'flex', gap: 44, marginTop: 18, paddingTop: 26,
+            borderTop: '1px solid var(--border-subtle)',
+          }}>
+            <Stat value="85%" label="מהדירות עדיין לא שדרגו" />
+            <Stat value="24" label="שיעורי וידאו HD" />
+            <Stat value="790₪" label="השקעה חד-פעמית" />
+          </div>
+        </div>
+        {/* Visual */}
+        <div style={{ position: 'relative' }}>
+          <div style={{
+            position: 'relative', borderRadius: 'var(--radius-2xl)', overflow: 'hidden',
+            border: '1px solid var(--border-default)', boxShadow: 'var(--glow-cyan-lg)',
+          }}>
+            <video
+              src="assets/imagery/landing-video.mp4"
+              autoPlay muted loop playsInline preload="auto"
+              style={{ width: '100%', display: 'block', aspectRatio: '4 / 4.2', objectFit: 'cover' }}
+            />
+            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(9,11,15,0.6), transparent 55%)' }} />
+            <div style={{ position: 'absolute', insetInlineStart: 18, top: 18 }}>
+              <Badge tone="success" dot soft={false}>הרשמה פתוחה</Badge>
+            </div>
+          </div>
+          {/* Floating spec card */}
+          <div className="tp-hero-badge-card" style={{
+            position: 'absolute', insetInlineEnd: -18, bottom: 18, width: 230,
+            background: 'var(--surface-raised)', border: '1px solid var(--border-default)',
+            borderRadius: 'var(--radius-lg)', padding: 16, boxShadow: 'var(--shadow-lg)',
+            display: 'flex', alignItems: 'center', gap: 13,
+          }}>
+            <div style={{
+              width: 46, height: 46, borderRadius: 'var(--radius-md)',
+              background: 'var(--accent-soft)', border: '1px solid var(--accent-ring)',
+              color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <Icon name="badge-check" size={24} color="var(--accent)" />
+            </div>
+            <div>
+              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 16, color: 'var(--text-strong)' }}>תעודת הסמכה</div>
+              <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>בסיום הקורס</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Proof bar ── */
+function Proof() {
+  const items = ['גישה מיידית תוך 24 שעות', 'תעודת מתקין מוסמך', 'מחירון יבואן רשמי', '5 תשלומים ללא ריבית'];
+  return (
+    <div style={{ borderBottom: '1px solid var(--border-subtle)', background: 'var(--ink-950)' }}>
+      <div style={{
+        maxWidth: 1200, margin: '0 auto', padding: '22px 24px',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 38, flexWrap: 'wrap',
+      }}>
+        {items.map((t) => (
+          <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 15, fontWeight: 600, color: 'var(--text-muted)' }}>
+            <Icon name="circle-check" size={18} color="var(--accent)" /> {t}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ── Market Opportunity ── */
+function MarketOpp() {
+  const pillars = [
+    { icon: 'trending-up', label: 'התחום המבוקש ביותר בישראל ב-2025', sub: 'ביקוש עולה בכל חודש — וקצב הצמיחה רק מאיץ' },
+    { icon: 'users', label: 'אפס תחרות אמיתית בשוק', sub: 'רוב האנשים שמוכרים היום לא מוסמכים ולא יודעים לשווק' },
+    { icon: 'badge-check', label: 'הכנסה כפולה מכל עבודה', sub: 'מחירי יבואן + מחיר קמעוני = הרווח שלך בכל התקנה' },
+  ];
+  return (
+    <div style={{ background: 'var(--ink-950)', borderBottom: '1px solid var(--border-subtle)' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '72px 24px' }}>
+        <div className="tp-market-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1px 1fr', gap: 0, alignItems: 'stretch' }}>
+          {/* Big stat */}
+          <div className="tp-market-col" style={{ padding: '0 48px 0 0', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 12 }}>
+            <Eyebrow>// ההזדמנות שלך</Eyebrow>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 8 }}>
+              <span style={{
+                fontFamily: 'var(--font-display)', fontWeight: 900, lineHeight: 1,
+                fontSize: 'clamp(72px, 10vw, 116px)', letterSpacing: '-0.04em',
+                background: 'var(--grad-cyan)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent',
+              }}>85%</span>
+            </div>
+            <p style={{ margin: 0, fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 22, color: 'var(--text-strong)', lineHeight: 1.25 }}>
+              מהדירות בישראל עדיין לא עברו למנעול חכם
+            </p>
+            <p style={{ margin: 0, fontSize: 16, color: 'var(--text-muted)', lineHeight: 1.65, maxWidth: 420 }}>
+              זה לא נתון מדאיג — זו ההזדמנות העסקית הכי גדולה שהייתה בתחום השנים האחרונות. מי שנכנס מוסמך עכשיו — ינצח.
+            </p>
+          </div>
+          {/* Divider */}
+          <div className="tp-market-divider" style={{ background: 'var(--border-subtle)' }} />
+          {/* Pillars */}
+          <div className="tp-market-col" style={{ padding: '0 0 0 48px', display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 24 }}>
+            {pillars.map((p) => (
+              <div key={p.label} style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
+                <div style={{
+                  flexShrink: 0, width: 44, height: 44, borderRadius: 'var(--radius-md)',
+                  background: 'var(--accent-soft)', border: '1px solid var(--accent-ring)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                }}>
+                  <Icon name={p.icon} size={22} color="var(--accent)" />
+                </div>
+                <div>
+                  <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 16, color: 'var(--text-strong)', marginBottom: 4 }}>{p.label}</div>
+                  <div style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.55 }}>{p.sub}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Promo Video ── */
+function PromoVideo() {
+  return (
+    <section style={{ background: 'var(--ink-950)', borderBottom: '1px solid var(--border-subtle)', padding: '80px 24px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div style={{ textAlign: 'center', marginBottom: 48 }}>
+          <Eyebrow>// צפו בסרטון</Eyebrow>
+          <h2 style={{
+            margin: '16px auto 0', fontFamily: 'var(--font-display)', fontWeight: 900,
+            fontSize: 'clamp(28px, 4vw, 42px)', lineHeight: 1.1,
+            letterSpacing: '-0.02em', color: 'var(--text-strong)', maxWidth: 640,
+          }}>
+            רגע אחד שיבהיר לך <span style={{ color: 'var(--accent)' }}>הכל</span>
+          </h2>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div style={{
+            position: 'relative',
+            width: '100%', maxWidth: 400,
+            borderRadius: 'var(--radius-2xl)', overflow: 'hidden',
+            border: '1px solid var(--border-default)',
+            boxShadow: 'var(--glow-cyan-lg)',
+          }}>
+            <video
+              src="assets/imagery/promo.mp4"
+              controls
+              playsInline
+              preload="metadata"
+              style={{ width: '100%', display: 'block', aspectRatio: '9 / 16', objectFit: 'cover', background: 'var(--ink-950)' }}
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Value ── */
+function Value() {
+  const feats = [
+    { icon: 'lock-keyhole', title: 'התקנה מקצועית', body: 'תתקין נכון מהפעם הראשונה — מהפגישה עם הלקוח ועד המסירה הסופית, בלי טעויות שעולות כסף.' },
+    { icon: 'cpu', title: 'תכנות והגדרה', body: 'לדעת לתכנת ולהגדיר זה מה שמבדיל מתקין טוב מגרוע. כל הגדרה: אפליקציה, קודים, טביעת אצבע, גישה מרחוק.' },
+    { icon: 'megaphone', title: 'שיווק שמייצר לקוחות', body: 'בונים מותג שאנשים מכירים ומפנים — לא מחכים לטלפון, יוצרים ביקוש אקטיבי ברשתות ובאזור.' },
+    { icon: 'trending-up', title: 'איך למכור ולסגור', body: 'לדעת להציג ערך, לענות על התנגדויות ולסגור עסקה בביטחון — כל סגירה שווה מאות שקלים ברווח.' },
+    { icon: 'calculator', title: 'תמחור שמרוויח', body: 'מחיר נכון = עסקאות שמשתלמות. תלמד לתמחר כך שתרוויח על כל התקנה — בלי לנחש ובלי להפסיד.' },
+    { icon: 'badge-check', title: 'הסמכה ומחירון יבואן', body: 'אחרי הקורס — תעודה רשמית, מחירי סיטונאי מהיבואן, וחשיפה ברשימת המתקינים המומלצים.' },
+  ];
+  return (
+    <Section id="value" style={{ position: 'relative' }}>
+      <SectionHead
+        eyebrow="מה לומדים"
+        title="כל מה שצריך כדי להרוויח — בלי לנחש לבד"
+        sub="חברת טק-הום פתחה לכם גישה לתחום שבדרך כלל נשמר לאנשי מקצוע ותיקים. כל הכלים, הקשרים, והמחירים שצריך כדי להתחיל להרוויח מהר — במקום אחד."
+      />
+      <div className="tp-value-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
+        {feats.map((f) => (
+          <FeatureCard key={f.title} icon={<Icon name={f.icon} size={26} color="var(--accent)" />} title={f.title}>
+            {f.body}
+          </FeatureCard>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/* ── Curriculum ── */
+function Curriculum() {
+  const modules = [
+    { n: '01', t: 'מה זה מנעול חכם?', l: 3, icon: 'door-open' },
+    { n: '02', t: 'שימושים ויתרונות של מנעול חכם', l: 4, icon: 'smartphone' },
+    { n: '03', t: 'כיצד ליצור מותג מנצח — כל הטיפים לשיווק מצליח', l: 4, icon: 'megaphone' },
+    { n: '04', t: 'כיצד למכור מנעול חכם — כל הכלים למכירות', l: 4, icon: 'trending-up' },
+    { n: '05', t: 'כיצד מתקינים — כל הכלים להתקנה מקצועית ואיכותית', l: 5, icon: 'wrench' },
+    { n: '06', t: 'כיצד לתכנת / להגדיר מנעול חכם', l: 2, icon: 'cpu' },
+    { n: '07', t: 'תמחור מדויק וסגירת עסקאות רווחיות', l: 2, icon: 'calculator' },
+  ];
+  return (
+    <Section id="curriculum" style={{ background: 'var(--ink-950)', borderBlock: '1px solid var(--border-subtle)' }}>
+      <SectionHead
+        eyebrow="התוכנית המלאה"
+        title="7 פרקים. 24 שיעורי וידאו."
+        sub="מבנה מסודר שלוקח אותך מאפס ניסיון עד סגירת עסקאות רווחיות בשטח."
+      />
+      <div className="tp-curriculum-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
+        {modules.map((m) => (
+          <Card key={m.n} variant="default" hover padding={22} style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+            <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: 26, color: 'var(--accent)', minWidth: 44 }}>{m.n}</div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 18, color: 'var(--text-strong)', marginBottom: 4 }}>{m.t}</div>
+              <div style={{ fontSize: 13, color: 'var(--text-faint)', display: 'flex', alignItems: 'center', gap: 7 }}>
+                <Icon name="play" size={13} color="var(--text-faint)" /> {m.l} שיעורים
+              </div>
+            </div>
+            <div style={{
+              width: 44, height: 44, borderRadius: 'var(--radius-md)',
+              background: 'var(--surface-inset)', color: 'var(--accent)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              border: '1px solid var(--border-subtle)',
+            }}>
+              <Icon name={m.icon} size={22} color="var(--accent)" />
+            </div>
+          </Card>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/* ── Pricing ── */
+function Pricing({ onEnroll }) {
+  const includes = [
+    'גישה מיידית תוך 24 שעות מהרשמה',
+    '7 פרקים ו-24 שיעורי וידאו HD',
+    'פגישה פרונטלית עם נציג שיווק',
+    'מבחן אמריקאי למעבר הקורס',
+    'תעודת מתקין מוסמך בסיום',
+    'מחירון מתקין מוסמך — מחירי יבואן רשמי',
+    'חשיפה ופרסום ברשימת המתקינים המומלצים',
+    'תמיכה טכנית וליווי מקצועי שוטף',
+  ];
+  return (
+    <Section id="pricing">
+      <SectionHead eyebrow="הצטרפות" title="אל תפספס את הגל הזה — הכנסה ראשונה תוך שבועות" />
+      <div style={{ maxWidth: 560, margin: '0 auto', position: 'relative' }}>
+        <div style={{
+          position: 'absolute', inset: '-1px', borderRadius: 'var(--radius-2xl)',
+          background: 'var(--grad-cyan)', opacity: 0.5, filter: 'blur(22px)', pointerEvents: 'none',
+        }} />
+        <Card variant="raised" glow padding={36} style={{ position: 'relative' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 }}>
+            <div>
+              <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 22, color: 'var(--text-strong)' }}>הקורס המלא</div>
+              <div style={{ fontSize: 15, color: 'var(--text-faint)' }}>מנעולים חכמים — מהיסוד עד הרווח הראשון</div>
+            </div>
+            <Badge tone="warning" dot>נותרו מקומות</Badge>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 6 }}>
+            <span style={{ fontFamily: 'var(--font-display)', fontWeight: 900, fontSize: 56, color: 'var(--text-strong)', letterSpacing: '-0.02em' }}>₪790</span>
+            <span style={{ fontSize: 20, color: 'var(--text-faint)', textDecoration: 'line-through' }}>₪1,490</span>
+          </div>
+          <div style={{ fontSize: 14, color: 'var(--accent)', marginBottom: 26 }}>או 5 תשלומים של ₪158 ללא ריבית</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 13, marginBottom: 28 }}>
+            {includes.map((t) => (
+              <div key={t} style={{ display: 'flex', alignItems: 'center', gap: 11, fontSize: 16, color: 'var(--text-body)' }}>
+                <Icon name="circle-check" size={20} color="var(--accent)" /> {t}
+              </div>
+            ))}
+          </div>
+          <Button full size="lg" onClick={onEnroll}>הצטרף עכשיו — ₪790 בלבד</Button>
+        </Card>
+      </div>
+    </Section>
+  );
+}
+
+/* ── FAQ ── */
+function Faq() {
+  const items = [
+    { q: 'מתי אני מקבל גישה לחומרים?', a: 'תוך 24 שעות מרגע ההרשמה — גישה מלאה לכל 7 הפרקים, 24 שיעורי הוידאו, וחומרי הלמידה. ניצג מהחברה יחזור אליך לתיאום ואישור.' },
+    { q: 'צריך ניסיון קודם בתחום?', a: 'בכלל לא. הקורס מתחיל מאפס מוחלט — ממה זה מנעול חכם ועד סגירת עסקאות רווחיות בשטח. אם אתה יודע לאחוז מברג, אתה מוכן.' },
+    { q: 'כמה אפשר להרוויח ממנעול חכם?', a: 'עסקה ממוצעת של מנעול חכם — ציוד + התקנה — נעה בין 800 ל-2,000 ₪ ברווח נקי. עם מחירון יבואן אתה קונה בסיטונאי ומוכר בקמעוני. 5 עסקאות בחודש = הכנסה יפה ממש.' },
+    { q: 'מה כולל מחירון מתקין מוסמך?', a: 'גישה למחירים מיוחדים מהיבואן הרשמי למטרות סחר — רוכשים בעלויות סיטונאיות ומוכרים בשוק הקמעוני. ההפרש הוא הרווח שלך, בכל התקנה.' },
+    { q: 'מה מקבלים אחרי סיום הקורס?', a: 'תעודת מתקין מוסמך, גישה למחירון היבואן הרשמי, שילוב ברשימת המתקינים המומלצים של TECH.PRO, ותמיכה טכנית וליווי מקצועי שוטף — גב מלא לכל אורך הדרך.' },
+    { q: 'למה עכשיו הזמן להיכנס לתחום?', a: 'מעל 85% מהדירות בישראל עדיין לא עברו למנעול חכם, והביקוש רק עולה. מי שנכנס מוסמך עכשיו — לפני שהשוק יהיה רווי — מקבל יתרון עצום שיישמר שנים.' },
+  ];
+  return (
+    <Section id="faq">
+      <SectionHead eyebrow="שאלות נפוצות" title="כל מה שרצית לדעת" />
+      <div style={{ maxWidth: 760, margin: '0 auto' }}>
+        <Accordion defaultOpen={[0]} items={items.map(i => ({ q: i.q, a: i.a }))} />
+      </div>
+    </Section>
+  );
+}
+
+/* ── Lead capture modal ── */
+function LeadModal({ onClose }) {
+  const [form, setForm] = React.useState({ name: '', phone: '', email: '' });
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState('');
+
+  const set = (field) => (e) => {
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+    if (error) setError('');
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.name.trim() || form.name.trim().length < 2) { setError('נא להזין שם מלא'); return; }
+    if (!form.phone.trim() || form.phone.trim().replace(/\D/g, '').length < 9) { setError('נא להזין מספר טלפון תקין'); return; }
+
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch('/save-lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        setError(data.error || 'שגיאה. נסה שנית.');
+        setLoading(false);
+      }
+    } catch {
+      setError('שגיאת חיבור. נסה שנית.');
+      setLoading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    const handler = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onClose]);
+
+  return (
+    <div
+      onClick={onClose}
+      style={{
+        position: 'fixed', inset: 0, zIndex: 1000,
+        background: 'rgba(0,0,0,0.78)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        padding: 24,
+        backdropFilter: 'blur(4px)',
+      }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        style={{
+          background: 'var(--surface-raised)', border: '1px solid var(--border-default)',
+          borderRadius: 'var(--radius-2xl)', padding: '36px 32px',
+          width: '100%', maxWidth: 460,
+          boxShadow: 'var(--glow-cyan-md)',
+          position: 'relative',
+        }}
+      >
+        <button
+          onClick={onClose}
+          style={{
+            position: 'absolute', top: 14, insetInlineStart: 14,
+            background: 'transparent', border: 'none', cursor: 'pointer', padding: 6,
+          }}
+        >
+          <Icon name="x" size={20} color="var(--text-faint)" />
+        </button>
+
+        <div style={{ textAlign: 'center', marginBottom: 26 }}>
+          <Eyebrow style={{ justifyContent: 'center' }}>// שלב אחרון לפני שמתחילים</Eyebrow>
+          <h3 style={{
+            margin: '14px 0 8px', fontFamily: 'var(--font-display)', fontWeight: 800,
+            fontSize: 22, color: 'var(--text-strong)', lineHeight: 1.25,
+          }}>
+            השאר פרטים — ונדאג לכל השאר
+          </h3>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>
+            אחרי זה תועבר ישירות לדף התשלום המאובטח
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <Input
+            label="שם מלא"
+            placeholder="ישראל ישראלי"
+            value={form.name}
+            onChange={set('name')}
+            disabled={loading}
+          />
+          <Input
+            label="מספר טלפון"
+            placeholder="05X-XXXXXXX"
+            type="tel"
+            value={form.phone}
+            onChange={set('phone')}
+            disabled={loading}
+          />
+          <Input
+            label="כתובת מייל"
+            placeholder="your@email.com"
+            type="email"
+            value={form.email}
+            onChange={set('email')}
+            disabled={loading}
+          />
+          {error && (
+            <div style={{ color: '#f87171', fontSize: 14, textAlign: 'center', fontWeight: 600 }}>{error}</div>
+          )}
+          <div style={{ marginTop: 4 }}>
+            <Button full size="lg" type="submit" disabled={loading}>
+              {loading ? 'מעבד...' : 'המשך לתשלום המאובטח'}
+            </Button>
+          </div>
+          <div style={{
+            textAlign: 'center', fontSize: 12, color: 'var(--text-faint)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+          }}>
+            <Icon name="shield-check" size={13} color="var(--text-faint)" />
+            תשלום מאובטח SSL — פרטיך מוגנים
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/* ── Footer ── */
+function Footer() {
+  return (
+    <footer style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--ink-950)' }}>
+      <div style={{
+        maxWidth: 1200, margin: '0 auto', padding: '40px 24px',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 20,
+      }}>
+        <img src="assets/logo/techpro-logo-light.png" alt="TECH.PRO" style={{ height: 24 }} />
+        <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
+          <a href="#" style={{ color: 'var(--text-muted)', fontSize: 14 }}>צור קשר</a>
+          <a href="#" style={{ color: 'var(--text-muted)', fontSize: 14 }}>תקנון</a>
+          <a href="#" style={{ color: 'var(--text-muted)', fontSize: 14 }}>פרטיות</a>
+        </div>
+        <div style={{ fontSize: 13, color: 'var(--text-faint)' }}>© 2025 TECH.PRO Academy</div>
+      </div>
+    </footer>
+  );
+}
+
+/* ── App root ── */
+function App() {
+  const [showModal, setShowModal] = React.useState(false);
+
+  const openModal = () => setShowModal(true);
+  const closeModal = () => setShowModal(false);
+
+  return (
+    <React.Fragment>
+      {showModal && <LeadModal onClose={closeModal} />}
+      <Nav onEnroll={openModal} />
+      <Hero onEnroll={openModal} />
+      <Proof />
+      <MarketOpp />
+      <PromoVideo />
+      <Value />
+      <Curriculum />
+      <Pricing onEnroll={openModal} />
+      <Faq />
+      <Footer />
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

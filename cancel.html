@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ביטול תשלום | TECH.PRO</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    text-align: center;
+  }
+  .cancel-card {
+    max-width: 500px;
+    width: 100%;
+    background: var(--surface-raised);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-2xl);
+    padding: 48px 40px;
+    box-shadow: var(--shadow-lg);
+  }
+  .cancel-icon-wrap {
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border-default);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+  }
+  .icon-mask {
+    display: inline-block;
+    background: var(--text-muted);
+    -webkit-mask: url(https://unpkg.com/lucide-static@0.460.0/icons/undo-2.svg) center / contain no-repeat;
+    mask: url(https://unpkg.com/lucide-static@0.460.0/icons/undo-2.svg) center / contain no-repeat;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(24px, 4vw, 32px);
+    color: var(--text-strong);
+    margin: 0 0 12px;
+  }
+  .sub {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin: 0 0 32px;
+  }
+  .cta-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 13px 28px;
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font-family: var(--font-display);
+    font-size: 15px; font-weight: 700;
+    border: none; border-radius: var(--radius-md);
+    cursor: pointer; text-decoration: none;
+    transition: background var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+  }
+  .btn-primary:hover { background: var(--accent-hover); box-shadow: var(--glow-cyan-sm); }
+  .btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 13px 28px;
+    background: transparent;
+    color: var(--text-body);
+    font-family: var(--font-display);
+    font-size: 15px; font-weight: 600;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    cursor: pointer; text-decoration: none;
+    transition: border-color var(--dur-base), color var(--dur-base);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1200px;
+    margin: 0 auto 48px;
+    padding: 0 24px;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <img src="assets/logo/techpro-logo-light.png" alt="TECH.PRO" style="height:26px" />
+</nav>
+
+<div class="cancel-card">
+  <div class="cancel-icon-wrap">
+    <span class="icon-mask" style="width:32px;height:32px"></span>
+  </div>
+  <h1>התשלום בוטל</h1>
+  <p class="sub">לא בוצע חיוב.<br />תוכל לחזור ולהצטרף בכל עת — ההצעה ממתינה לך.</p>
+  <div class="cta-row">
+    <a href="/#pricing" class="btn-primary">חזרה לעמוד הקורס</a>
+    <a href="/#faq" class="btn-ghost">שאלות נפוצות</a>
+  </div>
+</div>
+
+</body>
+</html>
